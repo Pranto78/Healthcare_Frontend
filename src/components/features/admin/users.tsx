@@ -18,10 +18,11 @@ const ROLES = Object.keys(ROLE_NAMES) as Role[];
 export function UsersAdmin() {
   const me = useUser();
   const [role, setRole] = useState("");
+  const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [adding, setAdding] = useState(false);
   const [resetting, setResetting] = useState<User | null>(null);
-  const { data, error, reload } = useLoad<Page<User>>(`/users?page=${page}${role && `&role=${role}`}`);
+  const { data, error, reload } = useLoad<Page<User>>(`/users?${new URLSearchParams({ page: String(page), ...(role && { role }), ...(search.trim() && { search: search.trim() }) })}`);
   const { data: branches } = useLoad<Branch[]>("/branches");
   const status = useAction();
   const form = useAction();
@@ -48,6 +49,7 @@ export function UsersAdmin() {
       icon={<UserCog />}
       actions={
         <>
+          <input type="search" aria-label="Find by name or email" placeholder="Name or email" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} className="h-11 w-44 rounded-lg border border-line-strong bg-surface px-3 text-[0.9375rem] placeholder:text-muted" />
           <Select label="Role" hideLabel value={role} onChange={(event) => { setRole(event.target.value); setPage(1); }}>
             <option value="">Every role</option>
             {ROLES.map((one) => <option key={one} value={one}>{ROLE_NAMES[one]}</option>)}
@@ -56,7 +58,7 @@ export function UsersAdmin() {
         </>
       }
     >
-      <ListState loading={!data} error={error || status.error} empty={data?.items.length === 0 && "Nobody has this role yet."} />
+      <ListState loading={!data} error={error || status.error} empty={data?.items.length === 0 && "Nobody found."} />
       {!!data?.items.length && (
         <Table columns={["Name", "Email", "Role", "Branch", "Account", ""]}>
           {data.items.map((user) => (

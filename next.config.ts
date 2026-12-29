@@ -7,6 +7,8 @@ if (!backendUrl) {
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Keeps the development badge off the menu.
+  devIndicators: { position: "bottom-right" },
   turbopack: {
     rules: {
       "*.css": {

@@ -18,7 +18,7 @@ export function PatientFinder({ onPick, pickedId, firstSearch = "" }: { onPick: 
         <input type="search" aria-label="Name, phone or number" placeholder="Name, phone or number" value={search} onChange={(event) => setSearch(event.target.value)} className="h-11 w-full rounded-lg border border-line-strong bg-surface pr-3 pl-9 text-[0.9375rem] placeholder:text-muted" />
       </div>
       <ListState loading={!data} error={error} empty={data?.items.length === 0 && "Nobody found. Check the spelling, or register a new patient."} />
-      <ul className="scroll-panel max-h-[60dvh] overflow-y-auto">
+      <ul className="scroll-panel max-h-[60dvh] overflow-y-auto rounded-b-xl">
         {data?.items.map((patient) => (
           <li key={patient.id} className="border-t border-line">
             <button type="button" onClick={() => onPick(patient)} aria-pressed={patient.id === pickedId} className={`flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-canvas ${patient.id === pickedId ? "bg-accent-soft" : ""}`}>
