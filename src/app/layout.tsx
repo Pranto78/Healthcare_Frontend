@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Newsreader } from "next/font/google";
+import type { ReactNode } from "react";
+import { SiteProvider } from "@/components/layout/site-provider";
+import { getSite } from "@/lib/site";
+import { colorsOf, cssVariables } from "@/lib/themes";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,22 +16,26 @@ const newsreader = Newsreader({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Healthcare & Diagnostic Center",
-    template: "%s | Healthcare & Diagnostic Center",
-  },
-  description:
-    "Appointments, live queue, lab reports and billing in one place.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { name, tagline, assets } = await getSite();
+  return {
+    title: { default: name, template: `%s | ${name}` },
+    description: tagline || undefined,
+    icons: { icon: assets.favicon ?? "/icon.svg" },
+  };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const site = await getSite();
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${newsreader.variable} h-full antialiased`}
+      style={cssVariables(colorsOf(site.preset, site.colors))}
     >
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">
+        <SiteProvider site={site}>{children}</SiteProvider>
+      </body>
     </html>
   );
 }

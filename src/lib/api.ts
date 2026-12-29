@@ -28,14 +28,29 @@ export class ApiError extends Error {
 /** Calls the backend through this site's own `/api`, so the cookie goes along. */
 export async function api<T = void>(
   path: string,
-  options: { method?: "GET" | "POST" | "PATCH"; body?: object } = {},
+  options: {
+    method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+    body?: object;
+    /** An automatic refresh, which must not keep the session alive. */
+    background?: boolean;
+  } = {},
 ): Promise<T> {
+  const { method = "GET", body, background } = options;
+  const isFile = body instanceof Blob;
+  const headers: Record<string, string> = {};
+  if (body) {
+    headers["Content-Type"] = isFile
+      ? "application/octet-stream"
+      : "application/json";
+  }
+  if (background) headers["X-Background"] = "1";
+
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
-      method: options.method ?? "GET",
-      headers: options.body && { "Content-Type": "application/json" },
-      body: options.body && JSON.stringify(options.body),
+      method,
+      headers,
+      body: isFile ? body : body && JSON.stringify(body),
     });
   } catch {
     throw unreachable();

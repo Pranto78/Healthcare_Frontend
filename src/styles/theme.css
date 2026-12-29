@@ -1,15 +1,12 @@
-/* Default theme: black and silver, with a soft gold accent. */
+/* The colours come from the server, on <html>. See src/lib/themes.ts. */
 :root {
-  --bg: #0b0c0f;
-  --surface: #14161b;
-  --border: rgba(200, 205, 215, 0.14);
-  --border-strong: rgba(200, 205, 215, 0.3);
-  --text: #eceef2;
-  --muted: #a7adb8;
-  --silver: #c8cdd7;
-  --accent: #e3b94f;
-  --accent-hover: #edc968;
-  --on-accent: #17130a;
-  --danger: #f3a19b;
-  --danger-surface: rgba(226, 92, 84, 0.12);
+  /* Chart series. Checked for colour-blind readers on light and dark. */
+  --series-seen: #1f8f68;
+  --series-open: #c98500;
+  --series-missed: #8b6fd6;
+}
+
+.scroll-panel {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }

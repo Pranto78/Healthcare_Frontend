@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { exampleTicket } from "@/lib/example-ticket";
 import { Brand } from "./brand";
 import { QueuePreview } from "./queue-preview";
 
@@ -17,7 +19,9 @@ export function AuthShell({
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="flex flex-col px-5 py-5 sm:px-8">
-        <Brand />
+        <Link href="/" className="self-start">
+          <Brand />
+        </Link>
         <main className="mx-auto flex w-full max-w-[25rem] flex-1 flex-col justify-center py-10">
           <h1 className="text-center font-display text-[2.5rem] leading-[1.08] tracking-[-0.02em] text-balance sm:text-5xl">
             {title}
@@ -32,7 +36,7 @@ export function AuthShell({
         </main>
       </div>
       <div className="hidden p-4 pl-0 lg:block">
-        <QueuePreview />
+        <QueuePreview start={exampleTicket()} />
       </div>
     </div>
   );

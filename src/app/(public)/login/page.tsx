@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "@/components/features/auth/login-form";
 import { AuthShell } from "@/components/layout/auth-shell";
+import { getSite } from "@/lib/site";
+import { TEXTS } from "@/lib/texts";
 
 export const metadata: Metadata = { title: "Log in" };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const { texts } = await getSite();
   return (
     <AuthShell
-      title="Less waiting, better care"
-      intro="Log in to manage your visits, or to run your day at the clinic."
+      title={texts["login.title"] ?? TEXTS["login.title"]}
+      intro={texts["login.intro"] ?? TEXTS["login.intro"]}
       footer={
         <>
           <p>

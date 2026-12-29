@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useSite } from "@/components/layout/site-provider";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
 import { api, type CurrentUser, homeOf } from "@/lib/api";
@@ -10,6 +11,7 @@ import { useAuthForm } from "./use-auth-form";
 
 export function LoginForm() {
   const router = useRouter();
+  const { t } = useSite();
   const { onSubmit, error, busy } = useAuthForm("/auth/login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -45,7 +47,7 @@ export function LoginForm() {
         />
         <FormError message={error} />
         <Button type="submit" busy={busy} busyLabel="Logging in…">
-          Log in
+          {t("login.button")}
         </Button>
       </form>
       {process.env.NODE_ENV === "development" && (

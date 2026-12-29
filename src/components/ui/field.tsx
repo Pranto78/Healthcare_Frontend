@@ -23,7 +23,7 @@ export function Field({ label, hint, type, ...props }: FieldProps) {
           id={id}
           type={isPassword && visible ? "text" : type}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className={`h-11 w-full rounded-lg border border-line-strong bg-canvas px-3 text-base text-ink transition-colors duration-150 placeholder:text-muted hover:border-silver ${isPassword ? "pr-16" : ""}`}
+          className={`h-11 w-full rounded-lg border border-line-strong bg-surface px-3 text-base text-ink transition-colors duration-150 placeholder:text-muted hover:border-silver ${isPassword ? "pr-16" : ""}`}
         />
         {isPassword && (
           <button

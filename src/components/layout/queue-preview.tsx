@@ -1,13 +1,29 @@
-/** Picture for the login page: what a patient sees while waiting. */
-export function QueuePreview() {
+"use client";
+
+import { useEffect, useState } from "react";
+import { exampleTicket, type Ticket } from "@/lib/example-ticket";
+
+const STEP = 12_000;
+
+/** Picture for the login page: what a patient sees while the queue moves. */
+export function QueuePreview({ start }: { start: Ticket }) {
+  const [ticket, setTicket] = useState(start);
+  const { serial, seeing } = ticket;
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      setTicket((old) =>
+        old.seeing < old.serial ? { ...old, seeing: old.seeing + 1 } : exampleTicket(),
+      );
+    }, STEP);
+    return () => clearInterval(timer);
+  }, []);
+
+  const yourTurn = seeing === serial;
   return (
     <div className="relative flex h-full flex-col items-center justify-center overflow-hidden rounded-3xl border border-line bg-surface">
-      <svg
-        viewBox="0 0 800 300"
-        preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-x-0 top-1/2 h-72 w-full -translate-y-1/2"
-        aria-hidden="true"
-      >
+      <svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-x-0 top-1/2 h-72 w-full -translate-y-1/2" aria-hidden="true">
         <path
           className="heartbeat"
           pathLength="1"
@@ -20,21 +36,20 @@ export function QueuePreview() {
           strokeLinejoin="round"
         />
       </svg>
-
       <figure className="relative w-72">
-        <div className="rounded-2xl border border-line-strong bg-canvas p-6 shadow-2xl shadow-black/50">
+        <div className="rounded-2xl border border-line-strong bg-canvas p-6 shadow-xl shadow-black/10">
           <p className="text-sm text-muted">Your serial</p>
-          <p className="mt-1 font-display text-8xl leading-none tracking-[-0.04em] text-accent tabular-nums">
-            14
+          <p key={serial} className="ticket-number mt-1 font-display text-8xl leading-none tracking-[-0.04em] text-accent tabular-nums">
+            {serial}
           </p>
           <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-dashed border-line-strong pt-5 text-sm">
             <div>
               <dt className="text-muted">Now seeing</dt>
-              <dd className="mt-0.5 text-lg tabular-nums">12</dd>
+              <dd key={seeing} className="ticket-number mt-0.5 text-lg tabular-nums">{seeing}</dd>
             </div>
             <div>
               <dt className="text-muted">Ahead of you</dt>
-              <dd className="mt-0.5 text-lg tabular-nums">1</dd>
+              <dd className="mt-0.5 text-lg tabular-nums">{yourTurn ? "Your turn" : serial - seeing - 1}</dd>
             </div>
           </dl>
         </div>

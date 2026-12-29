@@ -11,15 +11,12 @@
   --color-silver: var(--silver);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
   --color-danger-surface: var(--danger-surface);
   --font-sans: var(--font-geist-sans);
   --font-display: var(--font-newsreader);
-}
-
-:root {
-  color-scheme: dark;
 }
 
 body {
@@ -53,5 +50,31 @@ body {
   ::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+dialog[open] {
+  animation: dialog-in 180ms ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.ticket-number {
+  animation: ticket-number 250ms ease-out;
+}
+
+@keyframes ticket-number {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
