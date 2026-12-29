@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import { useUser } from "@/components/layout/user-context";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
+import { Modal } from "@/components/ui/modal";
 import { ListState, Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
 import { api } from "@/lib/api";
@@ -14,7 +15,7 @@ import { useAction, useLoad } from "@/lib/use-load";
 
 export function Schedules() {
   const user = useUser();
-  const { data, error } = useLoad<Doctor[]>("/doctors");
+  const { data, error, reload } = useLoad<Doctor[]>("/doctors");
   const [picked, setPicked] = useState("");
   const doctors = data?.filter(({ userId }) => user.role === "ADMIN" || userId === user.id);
   const doctor = doctors?.find(({ id }) => id === picked) ?? doctors?.[0];
@@ -22,11 +23,50 @@ export function Schedules() {
   return (
     <>
       {user.role === "ADMIN" && (
-        <Select label="Doctor" value={doctor.id} onChange={(event) => setPicked(event.target.value)} className="max-w-md">
-          {doctors!.map((one) => <option key={one.id} value={one.id}>{one.fullName} · {one.specialty}</option>)}
-        </Select>
+        <div className="flex flex-wrap items-end gap-4">
+          <Select label="Doctor" value={doctor.id} onChange={(event) => setPicked(event.target.value)} className="w-full max-w-md">
+            {doctors!.map((one) => <option key={one.id} value={one.id}>{one.fullName} · {one.specialty}</option>)}
+          </Select>
+          <Details key={doctor.id} doctor={doctor} onSaved={reload} />
+        </div>
       )}
       <DoctorPlan key={doctor.id} id={doctor.id} />
+    </>
+  );
+}
+
+/** What patients see when they choose a doctor. Admin only. */
+function Details({ doctor, onSaved }: { doctor: Doctor; onSaved: () => Promise<void> }) {
+  const { busy, error, run, setError } = useAction();
+  const [open, setOpen] = useState(false);
+  const close = () => {
+    setOpen(false);
+    setError("");
+  };
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    void run(async () => {
+      await api(`/doctors/${doctor.id}`, { method: "PUT", body: { specialty: form.get("specialty"), feeMinor: Math.round(Number(form.get("fee")) * 100) } });
+      await onSaved();
+      close();
+    });
+  }
+
+  return (
+    <>
+      <Button variant="quiet" onClick={() => setOpen(true)}>Specialty and fee</Button>
+      {open && (
+        <Modal title={doctor.fullName} onClose={close}>
+          <form onSubmit={onSubmit} className="flex flex-col gap-4">
+            <Field label="Specialty" name="specialty" defaultValue={doctor.specialty} required maxLength={80} />
+            <Field label="Fee in taka" name="fee" type="number" min={0} step="0.01" defaultValue={doctor.feeMinor / 100} required />
+            <FormError message={error} />
+            <Button type="submit" busy={busy} busyLabel="Saving…">Save</Button>
+          </form>
+        </Modal>
+      )}
     </>
   );
 }

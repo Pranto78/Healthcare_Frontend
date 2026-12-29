@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export function Table({ columns, children }: { columns: string[]; children: ReactNode }) {
   return (
-    <div className="scroll-panel overflow-x-auto">
+    <div className="scroll-panel relative overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-y border-line text-muted">

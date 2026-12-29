@@ -19,6 +19,14 @@ const IMAGES = [
   { kind: "favicon", label: "Browser tab icon", hint: "PNG, JPG, WEBP or ICO." },
 ] as const;
 
+const PLACES: Record<string, string> = { landing: "Start page", login: "Login page", menu: "Menu", footer: "Footer" };
+
+/** "landing.oneTitle" becomes "Start page: one title". */
+const textLabel = (key: string) => {
+  const [place, name] = key.split(".");
+  return `${PLACES[place] ?? place}: ${name.replace(/([A-Z])/g, " $1").toLowerCase()}`;
+};
+
 export function Branding() {
   const site = useSite();
   return (
@@ -153,7 +161,7 @@ function Texts() {
     <Panel title="Texts" icon={<Type />}>
       <form key={JSON.stringify(texts)} onSubmit={onSubmit} onChange={() => setSaved(false)} className="flex flex-col">
         <div className="scroll-panel flex max-h-96 flex-col gap-4 overflow-y-auto border-y border-line p-4">
-          {keys.map((key) => <Field key={key} label={key.replace(".", ": ").replace(/([A-Z])/g, " $1").toLowerCase()} name={key} defaultValue={t(key)} placeholder={TEXTS[key]} maxLength={500} />)}
+          {keys.map((key) => <Field key={key} label={textLabel(key)} name={key} defaultValue={t(key)} placeholder={TEXTS[key]} maxLength={500} />)}
         </div>
         <div className="flex flex-col gap-3 p-4">
           <p className="text-sm text-muted">Empty a text to get the default back.</p>
