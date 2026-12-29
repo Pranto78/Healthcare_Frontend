@@ -3,7 +3,7 @@
 import { Bell, CalendarClock, CalendarDays, ChevronsLeft, ChevronsRight, CircleUser, House, LayoutDashboard, ListOrdered, LogOut, type LucideIcon, Menu, Palette, ScrollText, Search, UserCog, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type FormEvent, type ReactNode, useState, useSyncExternalStore } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { FormError } from "@/components/ui/field";
 import { Tooltip } from "@/components/ui/tooltip";
 import { api, type CurrentUser, homeOf, ROLE_NAMES, type Role } from "@/lib/api";
@@ -70,8 +70,12 @@ export function AppShell({ area, children }: { area: "/dashboard" | "/portal"; c
   const [drawer, setDrawer] = useState(false);
   const logout = useAction();
 
-  if (user && homeOf(user) !== area) router.replace(homeOf(user));
-  if (!user || homeOf(user) !== area) {
+  const home = user && homeOf(user);
+  useEffect(() => {
+    if (home && home !== area) router.replace(home);
+  }, [home, area, router]);
+
+  if (!user || home !== area) {
     return (
       <div className="grid flex-1 place-items-center p-6">
         {error ? <FormError message={error} /> : <p role="status" className="text-muted">Loading your page…</p>}

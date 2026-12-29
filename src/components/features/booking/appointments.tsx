@@ -26,7 +26,7 @@ export function Appointments({ firstStatus = "" }: { firstStatus?: string }) {
   const canChange = role !== "DOCTOR";
   const [status, setStatus] = useState(STATUSES.includes(firstStatus as Status) ? firstStatus : "");
   // People who need a new time matter on every day, so no date is set for them.
-  const [date, setDate] = useState(status ? "" : dateIn("Asia/Dhaka"));
+  const [date, setDate] = useState(status ? "" : dateIn());
   const [page, setPage] = useState(1);
   const [booking, setBooking] = useState(false);
   const [patient, setPatient] = useState<Patient | null>(null);

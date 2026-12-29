@@ -14,8 +14,8 @@ import { type Choice, SlotPicker } from "./slot-picker";
 export function BookingForm({ patientId, visit, onDone }: { patientId?: string; visit?: Visit; onDone: (visit: Visit) => void }) {
   const { role, branchId } = useUser();
   const [choice, setChoice] = useState<Choice | null>(null);
-  // A new key loads the free times again after somebody else took one.
-  const [attempt, setAttempt] = useState(0);
+  // Loads the free times again after somebody else took one.
+  const [refresh, setRefresh] = useState(0);
   const { busy, error, run } = useAction();
 
   async function save() {
@@ -27,14 +27,14 @@ export function BookingForm({ patientId, visit, onDone }: { patientId?: string; 
     });
     if (!saved) {
       setChoice(null);
-      setAttempt(attempt + 1);
+      setRefresh(refresh + 1);
     }
   }
 
   const timezone = choice?.doctor.branches[0]?.timezone;
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <SlotPicker key={attempt} choice={choice} onChoose={setChoice} branchId={role === "RECEPTIONIST" ? branchId : null} firstDoctorId={choice?.doctor.id ?? visit?.doctorId} />
+      <SlotPicker choice={choice} onChoose={setChoice} branchId={role === "RECEPTIONIST" ? branchId : null} firstDoctorId={visit?.doctorId} refresh={refresh} />
       <FormError message={error} />
       <Button onClick={save} disabled={!choice} busy={busy} busyLabel="Saving…">
         {choice

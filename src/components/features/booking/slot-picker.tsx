@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ListState } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
 import { addDays, dateIn, formatDay, formatMoney, formatTime } from "@/lib/format";
@@ -15,11 +15,13 @@ export interface Choice {
 }
 
 /** Doctor, day and free time. `branchId` limits it to one branch. */
-export function SlotPicker({ choice, onChoose, branchId, firstDoctorId }: {
+export function SlotPicker({ choice, onChoose, branchId, firstDoctorId, refresh = 0 }: {
   choice: Choice | null;
   onChoose: (choice: Choice | null) => void;
   branchId?: string | null;
   firstDoctorId?: string;
+  /** A new number loads the free times again at once. */
+  refresh?: number;
 }) {
   const { data: all, error: doctorsError } = useLoad<Doctor[]>("/doctors");
   const doctors = all?.filter(({ branches }) => branches.some(({ id }) => !branchId || id === branchId));
@@ -29,7 +31,10 @@ export function SlotPicker({ choice, onChoose, branchId, firstDoctorId }: {
   const today = dateIn(timezone);
   const [pickedDate, setDate] = useState<string>();
   const date = pickedDate ?? today;
-  const { data, error } = useLoad<Slot[]>(doctor ? `/doctors/${doctor.id}/slots?date=${date}` : null, 15_000);
+  const { data, error, reload } = useLoad<Slot[]>(doctor ? `/doctors/${doctor.id}/slots?date=${date}` : null, 15_000);
+  useEffect(() => {
+    if (refresh) void reload();
+  }, [refresh, reload]);
   const free = data?.filter((slot) => slot.free && (!branchId || slot.branchId === branchId));
 
   if (!doctors) return <ListState loading error={doctorsError} />;
