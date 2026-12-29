@@ -1,17 +1,19 @@
 "use client";
 
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarClock, CalendarDays, CalendarX2, Plus, UserCheck, UserRound } from "lucide-react";
 import { useState } from "react";
 import { useUser } from "@/components/layout/user-context";
 import { Button } from "@/components/ui/button";
+import { IconButton, IconLink } from "@/components/ui/icon-button";
 import { Modal } from "@/components/ui/modal";
 import { ListState, Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
 import { statusLabel } from "@/components/ui/status-badge";
 import { Pager } from "@/components/ui/table";
-import { dateIn } from "@/lib/format";
+import { api } from "@/lib/api";
+import { dateIn, patientNumber } from "@/lib/format";
 import type { Page, Patient, Status, Visit } from "@/lib/types";
-import { useLoad } from "@/lib/use-load";
+import { useAction, useLoad } from "@/lib/use-load";
 import { PatientFinder } from "../patients/patient-finder";
 import { BookingForm } from "./booking-form";
 import { CancelVisit } from "./cancel-visit";
@@ -33,6 +35,8 @@ export function Appointments({ firstStatus = "" }: { firstStatus?: string }) {
   const [moving, setMoving] = useState<Visit | null>(null);
   const [cancelling, setCancelling] = useState<Visit | null>(null);
 
+  const checkIn = useAction();
+
   const query = new URLSearchParams({ page: String(page), ...(date && { date }), ...(status && { status }) });
   const { data, error, reload } = useLoad<Page<Visit>>(`/appointments?${query}`, 15_000);
   const done = () => {
@@ -42,6 +46,16 @@ export function Appointments({ firstStatus = "" }: { firstStatus?: string }) {
     setCancelling(null);
     void reload();
   };
+
+  const isToday = ({ startsAt, branch }: Visit) => dateIn(branch.timezone, new Date(startsAt)) === dateIn(branch.timezone);
+  const arrived = (visit: Visit) =>
+    checkIn.run(async () => {
+      try {
+        await api(`/queue/${visit.id}/check-in`, { method: "POST", body: { version: visit.version } });
+      } finally {
+        await reload();
+      }
+    });
 
   return (
     <>
@@ -60,15 +74,17 @@ export function Appointments({ firstStatus = "" }: { firstStatus?: string }) {
           </>
         }
       >
-        <ListState loading={!data} error={error} empty={data?.items.length === 0 && "No visits match this day and status."} />
+        <ListState loading={!data} error={checkIn.error || error} empty={data?.items.length === 0 && "No visits match this day and status."} />
         {!!data?.items.length && (
           <VisitTable
             visits={data.items}
             showDay={!date}
             actions={canChange ? (visit) => (
               <span className="flex justify-end gap-2">
-                {CAN_MOVE.includes(visit.status) && <Button small variant="quiet" onClick={() => setMoving(visit)}>Move</Button>}
-                {CAN_CANCEL.includes(visit.status) && <Button small variant="danger" onClick={() => setCancelling(visit)}>Cancel</Button>}
+                {visit.status === "BOOKED" && isToday(visit) && <IconButton icon={UserCheck} label="Check in: the patient has arrived" of={visit.patient.fullName} variant="primary" disabled={checkIn.busy} onClick={() => arrived(visit)} />}
+                <IconLink icon={UserRound} label="Open the patient record" of={visit.patient.fullName} href={`/dashboard/patients?search=${patientNumber(visit.patient.number)}`} />
+                {CAN_MOVE.includes(visit.status) && <IconButton icon={CalendarClock} label="Move to another time" of={visit.patient.fullName} onClick={() => setMoving(visit)} />}
+                {CAN_CANCEL.includes(visit.status) && <IconButton icon={CalendarX2} label="Cancel this visit" of={visit.patient.fullName} variant="danger" onClick={() => setCancelling(visit)} />}
               </span>
             ) : undefined}
           />

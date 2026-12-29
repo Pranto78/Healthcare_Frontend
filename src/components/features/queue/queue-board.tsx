@@ -1,10 +1,11 @@
 "use client";
 
-import { ListOrdered, Megaphone, UserRound } from "lucide-react";
+import { CircleCheck, DoorOpen, ListOrdered, Megaphone, Undo2, UserCheck, UserRound, UserX } from "lucide-react";
 import { useState } from "react";
 import { useUser } from "@/components/layout/user-context";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/field";
+import { IconButton } from "@/components/ui/icon-button";
 import { ListState, Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -105,10 +106,10 @@ function Board({ doctorId, branchId, timezone }: { doctorId: string; branchId: s
             </Button>
             {current && (
               <div className="flex gap-2">
-                <Button small variant="quiet" disabled={action.busy} onClick={() => move(current, "skip")}>Patient is away</Button>
+                <Button small variant="quiet" disabled={action.busy} onClick={() => move(current, "skip")}><DoorOpen aria-hidden="true" /> Patient is away</Button>
                 {waiting.length > 0 && (
                   <Button small variant="quiet" disabled={action.busy} onClick={async () => { if (await move(current, "complete", note.trim() ? { note: note.trim() } : {})) setNote(""); }}>
-                    Finish without calling
+                    <CircleCheck aria-hidden="true" /> Finish without calling
                   </Button>
                 )}
               </div>
@@ -126,7 +127,7 @@ function Board({ doctorId, branchId, timezone }: { doctorId: string; branchId: s
                   <span className="block truncate font-medium">{item.patient.fullName}</span>
                   <span className="block text-sm text-muted">{index === 0 ? "Next" : `${index} ahead, about ${index * data.averageMinutes} min`}</span>
                 </span>
-                <Button small variant="quiet" disabled={action.busy} onClick={() => move(item, "skip")}>Away</Button>
+                <IconButton icon={DoorOpen} label="Away: skip until they are back" of={item.patient.fullName} disabled={action.busy} onClick={() => move(item, "skip")} />
               </li>
             ))}
           </ol>
@@ -145,9 +146,9 @@ function Board({ doctorId, branchId, timezone }: { doctorId: string; branchId: s
               </span>
               <StatusBadge status={item.status} />
               <span className="flex gap-2">
-                {item.status === "BOOKED" && <Button small disabled={action.busy} onClick={() => move(item, "check-in")}>Check in</Button>}
-                {item.status === "SKIPPED" && <Button small disabled={action.busy} onClick={() => move(item, "return")}>Is back</Button>}
-                {(item.status === "BOOKED" || item.status === "SKIPPED") && <Button small variant="quiet" disabled={action.busy} onClick={() => move(item, "no-show")}>Did not come</Button>}
+                {item.status === "BOOKED" && <IconButton icon={UserCheck} label="Check in: the patient has arrived" of={item.patient.fullName} variant="primary" disabled={action.busy} onClick={() => move(item, "check-in")} />}
+                {item.status === "SKIPPED" && <IconButton icon={Undo2} label="Is back: will be seen next" of={item.patient.fullName} variant="primary" disabled={action.busy} onClick={() => move(item, "return")} />}
+                {(item.status === "BOOKED" || item.status === "SKIPPED") && <IconButton icon={UserX} label="Did not come: close this visit" of={item.patient.fullName} variant="danger" disabled={action.busy} onClick={() => move(item, "no-show")} confirm={{ title: "Did the patient not come?", text: `This closes the visit of ${item.patient.fullName}. It cannot be opened again.`, button: "Did not come" }} />}
               </span>
             </li>
           ))}

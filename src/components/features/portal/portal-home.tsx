@@ -1,18 +1,18 @@
 "use client";
 
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarClock, CalendarDays, CalendarX2, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ListState, Panel } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { Button } from "@/components/ui/button";
+import { buttonStyle } from "@/components/ui/button";
+import { IconButton, IconLink } from "@/components/ui/icon-button";
 import { formatDay, formatTime } from "@/lib/format";
 import type { QueuePlace, Status, Visit } from "@/lib/types";
 import { useLoad } from "@/lib/use-load";
 import { CancelVisit } from "../booking/cancel-visit";
 
 const OPEN: Status[] = ["BOOKED", "CHECKED_IN", "IN_CONSULTATION", "SKIPPED", "NEEDS_RESCHEDULE"];
-const link = "inline-flex h-9 items-center rounded-lg border border-line px-3 text-sm font-medium hover:border-line-strong";
 
 export function PortalHome() {
   const queue = useLoad<QueuePlace[]>("/queue/mine", 4000);
@@ -34,8 +34,10 @@ export function PortalHome() {
         <ul>
           {open?.map((visit) => (
             <Row key={visit.id} visit={visit}>
-              {(visit.status === "BOOKED" || visit.status === "NEEDS_RESCHEDULE") && <Link href={`/portal/book?move=${visit.id}`} className={link}>{visit.status === "BOOKED" ? "Move" : "Choose a new time"}</Link>}
-              {visit.status !== "IN_CONSULTATION" && <Button small variant="danger" onClick={() => setCancelling(visit)}>Cancel</Button>}
+              {visit.status === "BOOKED" && <IconLink icon={CalendarClock} label="Move to another time" of={formatDay(visit.startsAt, visit.branch.timezone)} href={`/portal/book?move=${visit.id}`} />}
+              {/* The patient has to act here, so this one keeps its words. */}
+              {visit.status === "NEEDS_RESCHEDULE" && <Link href={`/portal/book?move=${visit.id}`} className={buttonStyle({ small: true })}><CalendarClock aria-hidden="true" /> Choose a new time</Link>}
+              {visit.status !== "IN_CONSULTATION" && <IconButton icon={CalendarX2} label="Cancel this visit" of={formatDay(visit.startsAt, visit.branch.timezone)} variant="danger" onClick={() => setCancelling(visit)} />}
             </Row>
           ))}
         </ul>

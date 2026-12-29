@@ -1,10 +1,11 @@
 "use client";
 
-import { CalendarClock, Palmtree } from "lucide-react";
+import { CalendarClock, Palmtree, Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useUser } from "@/components/layout/user-context";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
+import { IconButton } from "@/components/ui/icon-button";
 import { Modal } from "@/components/ui/modal";
 import { ListState, Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
@@ -140,7 +141,7 @@ function DoctorPlan({ id }: { id: string }) {
                 <span className="font-medium">{WEEKDAYS[one.weekday]}</span>, {clock(one.startMinute)} to {clock(one.endMinute)}
                 <span className="block text-muted">{one.branch.name} · {one.slotMinutes} minutes per patient</span>
               </span>
-              <Button small variant="danger" disabled={hours.busy} onClick={() => remove(hours, `schedules/${one.id}`)} aria-label={`Remove ${WEEKDAYS[one.weekday]} ${clock(one.startMinute)}`}>Remove</Button>
+              <IconButton icon={Trash2} label="Remove these hours" of={`${WEEKDAYS[one.weekday]} ${clock(one.startMinute)}`} variant="danger" disabled={hours.busy} onClick={() => remove(hours, `schedules/${one.id}`)} confirm={{ title: "Remove these hours?", text: `Patients can no longer book ${WEEKDAYS[one.weekday]}, ${clock(one.startMinute)} to ${clock(one.endMinute)}.`, button: "Remove hours" }} />
             </li>
           ))}
         </ul>
@@ -167,7 +168,7 @@ function DoctorPlan({ id }: { id: string }) {
                 {formatDateTime(one.startsAt)} to {formatDateTime(one.endsAt)}
                 {one.reason && <span className="block text-muted">{one.reason}</span>}
               </span>
-              <Button small variant="danger" disabled={leave.busy} onClick={() => remove(leave, `leaves/${one.id}`)}>Remove</Button>
+              <IconButton icon={Trash2} label="Remove this leave" of={formatDateTime(one.startsAt)} variant="danger" disabled={leave.busy} onClick={() => remove(leave, `leaves/${one.id}`)} confirm={{ title: "Remove this leave?", text: "Patients can book this time again. Visits that already need a new time stay that way.", button: "Remove leave" }} />
             </li>
           ))}
         </ul>

@@ -1,9 +1,10 @@
 "use client";
 
-import { Plus, UserRound, Users } from "lucide-react";
+import { CalendarPlus, Link2, Pencil, Plus, UserRound, Users } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
+import { IconButton } from "@/components/ui/icon-button";
 import { Modal } from "@/components/ui/modal";
 import { ListState, Panel } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -41,9 +42,9 @@ export function Patients({ firstSearch }: { firstSearch: string }) {
         icon={<UserRound />}
         actions={data && (
           <>
-            <Button small variant="quiet" onClick={() => setDialog("edit")}>Edit</Button>
-            {!data.user && <Button small variant="quiet" onClick={() => setDialog("link")}>Link a login</Button>}
-            <Button small onClick={() => setDialog("book")}>Book a visit</Button>
+            <IconButton icon={Pencil} label="Edit the details" of={data.fullName} onClick={() => setDialog("edit")} />
+            {!data.user && <IconButton icon={Link2} label="Link a login to this record" of={data.fullName} onClick={() => setDialog("link")} />}
+            <Button small onClick={() => setDialog("book")}><CalendarPlus aria-hidden="true" /> Book a visit</Button>
           </>
         )}
       >

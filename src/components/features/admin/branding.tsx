@@ -1,11 +1,12 @@
 "use client";
 
-import { ImageIcon, Palette, Type } from "lucide-react";
+import { ImageIcon, Palette, Trash2, Type } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { useSite } from "@/components/layout/site-provider";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
+import { IconButton } from "@/components/ui/icon-button";
 import { Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
 import { api } from "@/lib/api";
@@ -126,7 +127,7 @@ function Images() {
               {assets[kind] ? "Replace" : "Upload"}
               <input type="file" disabled={busy} accept="image/png,image/jpeg,image/webp,.ico" aria-label={`Upload: ${label}`} className="sr-only" onChange={(event) => { const [file] = event.target.files ?? []; if (file) change(kind, file); event.target.value = ""; }} />
             </label>
-            {assets[kind] && <Button small variant="danger" disabled={busy} onClick={() => change(kind)}>Remove</Button>}
+            {assets[kind] && <IconButton icon={Trash2} label="Remove and use the default" of={label} variant="danger" disabled={busy} onClick={() => change(kind)} />}
           </li>
         ))}
       </ul>

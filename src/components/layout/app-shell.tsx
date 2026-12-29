@@ -119,19 +119,25 @@ export function AppShell({ area, children }: { area: "/dashboard" | "/portal"; c
     </>
   );
 
+  const toggle = (
+    <button
+      type="button"
+      onClick={() => setNarrow(!narrow)}
+      aria-label={narrow ? "Show the full menu" : "Make the menu narrow"}
+      className={`flex h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm text-muted hover:bg-canvas hover:text-ink ${narrow ? "justify-center" : ""}`}
+    >
+      {narrow ? <ChevronsRight className="size-[1.125rem]" /> : <><ChevronsLeft className="size-[1.125rem]" /> Narrow menu</>}
+    </button>
+  );
+
   return (
     <UserContext value={user}>
       <div className="flex min-h-dvh flex-1">
         <aside className={`sticky top-0 z-30 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface lg:flex ${narrow ? "w-[4.25rem]" : "w-60"}`}>
           {menu(narrow)}
-          <button
-            type="button"
-            onClick={() => setNarrow(!narrow)}
-            aria-label={narrow ? "Show the full menu" : "Make the menu narrow"}
-            className={`m-3 flex h-10 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm text-muted hover:bg-canvas hover:text-ink ${narrow ? "justify-center" : ""}`}
-          >
-            {narrow ? <ChevronsRight className="size-[1.125rem]" /> : <><ChevronsLeft className="size-[1.125rem]" /> Narrow menu</>}
-          </button>
+          <div className="m-3">
+            {narrow ? <Tooltip label="Show the full menu" side="right">{toggle}</Tooltip> : toggle}
+          </div>
         </aside>
 
         {drawer && (

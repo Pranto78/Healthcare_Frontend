@@ -1,10 +1,11 @@
 "use client";
 
-import { Plus, UserCog } from "lucide-react";
+import { KeyRound, Plus, UserCheck, UserCog, UserX } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useUser } from "@/components/layout/user-context";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
+import { IconButton } from "@/components/ui/icon-button";
 import { Modal } from "@/components/ui/modal";
 import { ListState, Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
@@ -71,11 +72,11 @@ export function UsersAdmin() {
               <td className="text-right whitespace-nowrap">
                 {user.id === me.id ? <span className="text-muted">You</span> : (
                   <span className="flex justify-end gap-2">
-                    <Button small variant="quiet" onClick={() => setResetting(user)}>Reset password</Button>
-                    <Button small variant={user.active ? "danger" : "quiet"} disabled={status.busy} onClick={() => status.run(async () => {
+                    <IconButton icon={KeyRound} label="Set a temporary password" of={user.fullName} onClick={() => setResetting(user)} />
+                    <IconButton icon={user.active ? UserX : UserCheck} label={user.active ? "Turn off this account and log it out" : "Turn on this account"} of={user.fullName} variant={user.active ? "danger" : "quiet"} disabled={status.busy} confirm={user.active ? { title: `Turn off ${user.fullName}'s account?`, text: "They are logged out at once and cannot log in until you turn it on again.", button: "Turn off" } : undefined} onClick={() => void status.run(async () => {
                       await api(`/users/${user.id}/status`, { method: "PATCH", body: { active: !user.active } });
                       await reload();
-                    })}>{user.active ? "Turn off" : "Turn on"}</Button>
+                    })} />
                   </span>
                 )}
               </td>
